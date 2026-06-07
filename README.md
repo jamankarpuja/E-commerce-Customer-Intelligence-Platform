@@ -88,7 +88,21 @@ Raw CSVs (9 tables)
 
 ---
 
-## 🔬 Modelling Decisions & Lessons Learned
+## � What's Included vs. What You Need
+
+| Component | Status | Notes |
+|---|---|---|
+| Python scripts (explore, cleaning, rfm, churn) | ✅ Included | Code to reproduce entire pipeline |
+| Dashboard script | ✅ Included | `streamlit run dashboard.py` |
+| Processed data (master_clean.csv, rfm_segments.csv, churn_predictions_final.csv) | ✅ Included | Ready for dashboard |
+| **Raw Olist CSVs** (customers, orders, order_items, etc.) | ❌ Not included | Download from [Kaggle dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) |
+| requirements.txt | ✅ Included | `pip install -r requirements.txt` |
+
+**TL;DR:** Clone and run `streamlit run dashboard.py` immediately. To reproduce the analysis from scratch, download the raw Kaggle dataset.
+
+---
+
+## �🔬 Modelling Decisions & Lessons Learned
 
 This project involved three iterations of the churn model, each teaching a real-world lesson:
 
@@ -121,10 +135,11 @@ Features restricted strictly to information available at the moment of a custome
 
 ## 🚀 How to Run Locally
 
+### Quick Start — Dashboard Only (No Raw Data Needed)
 ```bash
 # 1. Clone the repo
-git clone https://github.com/YOUR_USERNAME/ecommerce-customer-intelligence.git
-cd ecommerce-customer-intelligence
+git clone https://github.com/jamankarpuja/E-commerce-Customer-Intelligence-Platform.git
+cd E-commerce-Customer-Intelligence-Platform
 
 # 2. Create virtual environment
 python -m venv venv
@@ -132,18 +147,39 @@ python -m venv venv
 # source venv/bin/activate   # Mac/Linux
 
 # 3. Install dependencies
-pip install pandas numpy matplotlib seaborn scikit-learn \
-            xgboost plotly streamlit imbalanced-learn
+pip install -r requirements.txt
 
-# 4. Download dataset
+# 4. Run the dashboard
+streamlit run dashboard.py
+```
+The dashboard displays pre-computed RFM segments and churn predictions from `data/` folder. **No raw data download needed.**
+
+---
+
+### Full Reproduction — Run the Entire Pipeline
+To reproduce from raw Olist data:
+
+```bash
+# 1-3. Same as above ↑
+
+# 4. Download raw Olist dataset
 # Go to: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
-# Extract all CSVs into the data/ folder
+# Download and extract all 9 CSVs into the data/ folder:
+#   - olist_customers_dataset.csv
+#   - olist_orders_dataset.csv
+#   - olist_order_items_dataset.csv
+#   - olist_order_payments_dataset.csv
+#   - olist_order_reviews_dataset.csv
+#   - olist_products_dataset.csv
+#   - olist_sellers_dataset.csv
+#   - olist_geolocation_dataset.csv
+#   - product_category_name_translation.csv
 
 # 5. Run the pipeline in order
-python explore.py
-python cleaning.py
-python rfm.py
-python churn.py
+python explore.py        # Data loading & health check
+python cleaning.py       # Cleaning, merging 9 tables → master_clean.csv
+python rfm.py           # RFM scoring & segmentation
+python churn.py         # Churn prediction model training
 
 # 6. Launch the dashboard
 streamlit run dashboard.py
